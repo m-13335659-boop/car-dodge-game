@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>躲避障碍游戏</title>
+<style>
+  body { margin: 0; background: #222; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  canvas { background: #333; display: block; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let car = { x: 180, y: 500, width: 40, height: 60 };
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowLeft') car.x -= 20;
+  if(e.key === 'ArrowRight') car.x += 20;
+  if(car.x < 0) car.x = 0;
+  if(car.x > canvas.width - car.width) car.x = canvas.width - car.width;
+});
+
+function spawnObstacle() {
+  let width = Math.random() * 100 + 20;
+  let x = Math.random() * (canvas.width - width);
+  obstacles.push({ x, y: -20, width, height: 20 });
+}
+
+function update() {
+  if(gameOver) return;
+  obstacles.forEach(obs => obs.y += 5);
+  for(let obs of obstacles){
+    if(car.x < obs.x + obs.width &&
+       car.x + car.width > obs.x &&
+       car.y < obs.y + obs.height &&
+       car.y + car.height > obs.y){
+      gameOver = true;
+    }
+  }
+  obstacles = obstacles.filter(obs => obs.y < canvas.height);
+  if(Math.random() < 0.02) spawnObstacle();
+  score++;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'red';
+  ctx.fillRect(car.x, car.y, car.width, car.height);
+  ctx.fillStyle = 'yellow';
+  obstacles.forEach(obs => ctx.fillRect(obs.x, obs.y, obs.width, obs.height));
+  ctx.fillStyle = 'white';
+  ctx.font = '20px Arial';
+  ctx.fillText('分数: ' + score, 10, 30);
+  if(gameOver){
+    ctx.fillStyle = 'white';
+    ctx.font = '40px Arial';
+    ctx.fillText('游戏结束', 100, 300);
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
